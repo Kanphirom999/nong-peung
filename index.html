@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>nongpeung - คำนวณ BMI & TDEE แดนดอกไม้</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit & Mali สำหรับความน่ารักสไตล์แฟนตาซี -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bee-yellow': '#FFF9C4',
+                        'bee-gold': '#FFD54F',
+                        'bee-dark': '#5D4037',
+                        'glacier': '#B2EBF2',
+                        'glacier-dark': '#4DD0E1',
+                        'meadow-lime': '#DCEDC8',
+                        'meadow-green': '#AED581',
+                    },
+                    fontFamily: {
+                        'mali': ['Mali', 'cursive'],
+                        'kanit': ['Kanit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background: linear-gradient(180deg, #E0F7FA 0%, #B2EBF2 45%, #DCEDC8 80%, #AED581 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3, .font-cute {
+            font-family: 'Mali', cursive;
+        }
+
+        /* การ์ดสไตล์แฟนตาซีโปร่งแสง */
+        .fantasy-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 15px 35px rgba(77, 208, 225, 0.2), inset 0 0 15px rgba(255, 249, 196, 0.6);
+        }
+
+        /* เอฟเฟกต์กลิตเตอร์ระยิบระยับ */
+        .glitter {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: twinkle linear infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(180deg); }
+        }
+
+        /* เอฟเฟกต์ดอกไม้ลอยและพลิ้วไหว */
+        .floating-flower {
+            position: fixed;
+            bottom: -10px;
+            pointer-events: none;
+            z-index: 2;
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-6deg); }
+            100% { transform: rotate(6deg); }
+        }
+
+        /* อนิเมชันน้องผึ้งบิน */
+        @keyframes beeFloat {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+        }
+
+        @keyframes wingFlapLeft {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-25deg); }
+        }
+
+        @keyframes wingFlapRight {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(25deg); }
+        }
+
+        .bee-container {
+            animation: beeFloat 3s ease-in-out infinite;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .wing-left {
+            transform-origin: 45% 45%;
+            animation: wingFlapLeft 0.15s ease-in-out infinite;
+        }
+
+        .wing-right {
+            transform-origin: 55% 45%;
+            animation: wingFlapRight 0.15s ease-in-out infinite;
+        }
+
+        /* ปุ่มสไตล์เยลลี่แฟนตาซี */
+        .btn-fantasy {
+            background: linear-gradient(135deg, #FFF59D 0%, #FFD54F 100%);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 6px 0 #FBC02D, 0 10px 20px rgba(251, 192, 45, 0.4);
+            transition: all 0.15s ease;
+        }
+        .btn-fantasy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #FBC02D, 0 14px 24px rgba(251, 192, 45, 0.5);
+        }
+        .btn-fantasy:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #FBC02D, 0 4px 10px rgba(251, 192, 45, 0.4);
+        }
+
+        .btn-glacier {
+            background: linear-gradient(135deg, #E0F7FA 0%, #80DEEA 100%);
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 6px 0 #26C6DA, 0 10px 20px rgba(38, 198, 218, 0.3);
+            transition: all 0.15s ease;
+        }
+        .btn-glacier:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #26C6DA, 0 14px 24px rgba(38, 198, 218, 0.4);
+        }
+        .btn-glacier:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #26C6DA, 0 4px 10px rgba(38, 198, 218, 0.3);
+        }
+
+        /* เนินหญ้าพื้นหลัง */
+        .hill {
+            position: fixed;
+            bottom: 0;
+            border-radius: 50% 50% 0 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Custom Input */
+        .input-cute {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #B2EBF2;
+            transition: all 0.3s ease;
+        }
+        .input-cute:focus {
+            outline: none;
+            border-color: #FFD54F;
+            box-shadow: 0 0 0 4px rgba(255, 245, 157, 0.6);
+        }
+    </style>
+</head>
+<body class="text-bee-dark flex flex-col justify-between">
+
+    <!-- เลเยอร์กลิตเตอร์และดอกไม้พื้นหลัง (สร้างด้วย JS) -->
+    <div id="glitter-layer"></div>
+    <div id="flower-layer"></div>
+
+    <!-- เนินทุ่งหญ้าด้านล่าง -->
+    <div class="hill w-[120vw] h-40 bg-[#C5E1A5] -left-[10vw] bottom-[-40px] opacity-90"></div>
+    <div class="hill w-[90vw] h-32 bg-[#AED581] right-[-15vw] bottom-[-30px] opacity-95"></div>
+    <div class="hill w-[70vw] h-28 bg-[#9CCC65] left-[15vw] bottom-[-35px] opacity-80"></div>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="relative z-10 w-full max-w-6xl mx-auto px-4 py-6 sm:py-10 flex-grow">
+        
+        <!-- ส่วนหัว -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center gap-2 bg-white/80 px-6 py-2 rounded-full shadow-sm border-2 border-bee-yellow mb-3">
+                <span class="text-2xl">🌸</span>
+                <span class="font-cute font-bold text-bee-dark tracking-wider text-sm sm:text-base">ทุ่งดอกไม้แฟนตาซี</span>
+                <span class="text-2xl">✨</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-bee-dark drop-shadow-sm">
+                <span class="text-amber-500">nong</span><span class="text-cyan-500">peung</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 mt-2 font-light">
+                โปรแกรมคำนวณ BMI และพลังงาน TDEE สุดคิวท์กลางทุ่งหญ้า
+            </p>
+        </header>
+
+        <!-- กริดหลัก: ซ้าย (กรอกข้อมูล) / ขวา (แสดงผลและน้องผึ้ง) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+            
+            <!-- ฝั่งซ้าย: ฟอร์มกรอกข้อมูล -->
+            <section class="lg:col-span-5 fantasy-card rounded-[2rem] p-6 sm:p-8">
+                <div class="flex items-center gap-2 mb-6 border-b-2 border-glacier/50 pb-3">
+                    <span class="text-2xl">🍯</span>
+                    <h2 class="text-xl font-bold text-bee-dark">กรอกข้อมูลของเธอ</h2>
+                </div>
+
+                <!-- กล่องแจ้งเตือนข้อผิดพลาด (แทน alert) -->
+                <div id="error-box" class="hidden mb-5 p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-600 text-sm flex items-start gap-2 animate-pulse">
+                    <span class="text-lg">⚠️</span>
+                    <span id="error-message" class="font-medium mt-0.5">กรอกข้อมูลให้ครบถ้วนและถูกต้อง</span>
+                </div>
+
+                <form id="calc-form" class="space-y-4" novalidate>
+                    <!-- น้ำหนัก & ส่วนสูง -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="weight" class="block text-sm font-medium mb-1.5 text-slate-700">น้ำหนัก (kg)</label>
+                            <input type="number" id="weight" step="0.1" min="1" placeholder="เช่น 55" 
+                                class="input-cute w-full px-4 py-3 rounded-2xl text-base font-medium">
+                        </div>
+                        <div>
+                            <label for="height" class="block text-sm font-medium mb-1.5 text-slate-700">ส่วนสูง (cm)</label>
+                            <input type="number" id="height" step="0.1" min="1" placeholder="เช่น 165" 
+                                class="input-cute w-full px-4 py-3 rounded-2xl text-base font-medium">
+                        </div>
+                    </div>
+
+                    <!-- อายุ & เพศ -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="age" class="block text-sm font-medium mb-1.5 text-slate-700">อายุ (ปี)</label>
+                            <input type="number" id="age" min="1" max="120" placeholder="เช่น 22" 
+                                class="input-cute w-full px-4 py-3 rounded-2xl text-base font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1.5 text-slate-700">เพศ (สำหรับสูตร)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="gender" value="female" class="peer sr-only" checked>
+                                    <div class="text-center py-2.5 px-2 rounded-2xl border-2 border-glacier bg-white/80 text-sm font-medium transition-all peer-checked:bg-bee-yellow peer-checked:border-bee-gold peer-checked:shadow-sm">
+                                        หญิง 👧
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="gender" value="male" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-2 rounded-2xl border-2 border-glacier bg-white/80 text-sm font-medium transition-all peer-checked:bg-glacier peer-checked:border-glacier-dark peer-checked:shadow-sm">
+                                        ชาย 👦
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ระดับกิจกรรม 5 ระดับ -->
+                    <div>
+                        <label for="activity" class="block text-sm font-medium mb-1.5 text-slate-700">ระดับกิจกรรมในแต่ละวัน</label>
+                        <select id="activity" class="input-cute w-full px-4 py-3 rounded-2xl text-sm sm:text-base font-medium cursor-pointer">
+                            <option value="1.2">1. ไม่ออกกำลังกาย / นั่งทำงาน (×1.2)</option>
+                            <option value="1.375">2. ออกกำลังกายเบาๆ 1-3 วัน/สัปดาห์ (×1.375)</option>
+                            <option value="1.55" selected>3. ออกกำลังกายปานกลาง 3-5 วัน/สัปดาห์ (×1.55)</option>
+                            <option value="1.725">4. ออกกำลังกายหนัก 6-7 วัน/สัปดาห์ (×1.725)</option>
+                            <option value="1.9">5. ออกกำลังกายหนักมาก / นักกีฬา (×1.9)</option>
+                        </select>
+                    </div>
+
+                    <!-- ปุ่มคำนวณ -->
+                    <div class="pt-3">
+                        <button type="button" id="btn-calc-all" class="btn-fantasy w-full py-3.5 px-4 rounded-2xl font-cute font-bold text-bee-dark text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                            <span>🐝</span> คำนวณตัวน้องผึ้ง & TDEE <span>⚡</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ฝั่งขวา: แสดงผลการคำนวณ และ น้องผึ้ง -->
+            <section class="lg:col-span-7 fantasy-card rounded-[2rem] p-6 sm:p-8 flex flex-col items-center justify-between min-h-[450px]">
+                
+                <!-- ส่วนหัวผลลัพธ์ -->
+                <div class="w-full flex items-center justify-between border-b-2 border-bee-yellow pb-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🌼</span>
+                        <h2 class="text-xl font-bold text-bee-dark">ผลลัพธ์จากทุ่งดอกไม้</h2>
+                    </div>
+                    <span id="status-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-bee-yellow text-bee-dark border border-bee-gold">
+                        พร้อมแล้ว!
+                    </span>
+                </div>
+
+                <!-- แสดงแจ้งเตือนอายุต่ำกว่า 18 ปี -->
+                <div id="underage-warning" class="hidden w-full mb-4 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-800 text-sm text-center">
+                    <p class="font-bold text-base mb-1">✨ หมายเหตุสำหรับน้องๆ อายุต่ำกว่า 18 ปี</p>
+                    <p>เกณฑ์ BMI และสูตรคำนวณนี้เหมาะสำหรับผู้ใหญ่อายุ 18 ปีขึ้นไปนะจ๊ะ น้องๆ วัยกำลังโตควรปรึกษาคุณหมอหรือผู้ปกครองจ้า</p>
+                </div>
+
+                <!-- พื้นที่น้องผึ้ง SVG (ปรับขนาดตาม BMI) -->
+                <div class="relative w-full h-56 sm:h-64 flex flex-col items-center justify-center my-2 bg-gradient-to-b from-glacier/20 to-meadow-lime/30 rounded-3xl border-2 border-white/80 overflow-hidden">
+                    <!-- ประกายดาวรอบตัวน้องผึ้ง -->
+                    <div class="absolute top-4 left-8 text-yellow-400 text-xl animate-bounce">✨</div>
+                    <div class="absolute bottom-6 right-10 text-cyan-400 text-lg animate-pulse">💎</div>
+
+                    <div id="bee-wrapper" class="bee-container flex items-center justify-center">
+                        <!-- น้องผึ้ง SVG ปรับรูปร่างได้ -->
+                        <svg id="nongpeung-svg" viewBox="0 0 200 180" class="w-40 h-36 sm:w-48 sm:h-44 drop-shadow-lg transition-all duration-500">
+                            <!-- ปีกซ้าย -->
+                            <g class="wing-left">
+                                <ellipse cx="82" cy="58" rx="34" ry="20" transform="rotate(-30 82 58)" fill="#E0F7FA" stroke="#80DEEA" stroke-width="3" opacity="0.9"/>
+                                <ellipse cx="82" cy="58" rx="22" ry="12" transform="rotate(-30 82 58)" fill="#FFFFFF" opacity="0.6"/>
+                            </g>
+                            <!-- ปีกขวา -->
+                            <g class="wing-right">
+                                <ellipse cx="118" cy="58" rx="34" ry="20" transform="rotate(30 118 58)" fill="#E0F7FA" stroke="#80DEEA" stroke-width="3" opacity="0.9"/>
+                                <ellipse cx="118" cy="58" rx="22" ry="12" transform="rotate(30 118 58)" fill="#FFFFFF" opacity="0.6"/>
+                            </g>
+                            
+                            <!-- เหล็กในน่ารักๆ ด้านหลัง -->
+                            <path d="M 38 100 L 22 103 L 38 108 Z" fill="#5D4037"/>
+
+                            <!-- ลำตัวน้องผึ้ง (ปรับขนาด rx, ry ตาม BMI) -->
+                            <g id="bee-body-group" style="transform-origin: 100px 105px; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                <!-- ตัวสีเหลือง -->
+                                <ellipse cx="100" cy="105" rx="62" ry="44" fill="#FFF59D" stroke="#5D4037" stroke-width="4.5"/>
+                                <!-- ลายคาดสีน้ำตาล -->
+                                <clipPath id="body-clip">
+                                    <ellipse cx="100" cy="105" rx="60" ry="42"/>
+                                </clipPath>
+                                <g clip-path="url(#body-clip)">
+                                    <rect x="45" y="55" width="16" height="100" fill="#5D4037" rx="6"/>
+                                    <rect x="75" y="55" width="18" height="100" fill="#5D4037" rx="6"/>
+                                    <rect x="108" y="55" width="14" height="100" fill="#5D4037" rx="6"/>
+                                </g>
+                            </g>
+
+                            <!-- หน้าและตา -->
+                            <g id="bee-face">
+                                <!-- ตา -->
+                                <circle cx="142" cy="95" r="7" fill="#3E2723"/>
+                                <circle cx="144" cy="92.5" r="2.5" fill="#FFFFFF"/>
+                                <!-- แก้มแดง -->
+                                <ellipse cx="134" cy="108" rx="8" ry="5" fill="#FF8A80" opacity="0.6"/>
+                                <!-- ปากยิ้ม -->
+                                <path id="bee-mouth" d="M 145 107 Q 152 114 156 105" fill="none" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                                <!-- หนวด -->
+                                <path d="M 138 72 Q 145 50 156 54" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/>
+                                <circle cx="157" cy="54" r="4.5" fill="#FFD54F" stroke="#5D4037" stroke-width="2"/>
+                                <path d="M 126 70 Q 128 45 138 44" fill="none" stroke="#5D4037" stroke-width="3.5" stroke-linecap="round"/>
+                                <circle cx="139" cy="44" r="4.5" fill="#FFD54F" stroke="#5D4037" stroke-width="2"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- คำพูดน่ารักๆ ของน้องผึ้ง -->
+                    <div id="bee-quote" class="mt-1 px-4 py-1.5 bg-white/90 rounded-full border-2 border-bee-gold shadow-sm text-sm font-cute font-bold text-bee-dark text-center max-w-[90%]">
+                        "กรอกข้อมูลด้านซ้าย แล้วมาดูตัวน้องผึ้งกันนะ!"
+                    </div>
+                </div>
+
+                <!-- กล่องแสดงตัวเลขผลลัพธ์ BMI & TDEE -->
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                    <!-- การ์ด BMI -->
+                    <div id="bmi-card" class="bg-bee-yellow/50 border-2 border-bee-gold/60 rounded-3xl p-5 text-center transition-all duration-300">
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">ค่าดัชนีมวลกาย (BMI)</p>
+                        <div class="text-4xl font-bold font-cute text-bee-dark my-1" id="bmi-value">--.--</div>
+                        <p id="bmi-category" class="text-sm font-semibold text-amber-800 mt-1">รอการคำนวณ...</p>
+                    </div>
+
+                    <!-- การ์ด TDEE -->
+                    <div id="tdee-card" class="bg-glacier/50 border-2 border-glacier-dark/60 rounded-3xl p-5 text-center transition-all duration-300">
+                        <p class="text-xs font-bold uppercase tracking-wider text-cyan-800 mb-1">พลังงานที่ใช้ต่อวัน (TDEE)</p>
+                        <div class="text-4xl font-bold font-cute text-cyan-950 my-1 flex items-baseline justify-center gap-1">
+                            <span id="tdee-value">----</span>
+                            <span class="text-sm font-normal text-cyan-800">kcal/วัน</span>
+                        </div>
+                        <p id="bmr-sub" class="text-xs text-cyan-900 mt-1">BMR พื้นฐาน: -- kcal/วัน</p>
+                    </div>
+                </div>
+
+                <!-- คำอธิบายผลลัพธ์เพิ่มเติม -->
+                <div id="result-explanation" class="w-full mt-4 p-4 rounded-2xl bg-white/70 border border-glacier text-sm text-slate-700 text-center hidden">
+                    <!-- แสดงรายละเอียดผ่าน JS -->
+                </div>
+
+            </section>
+        </div>
+
+        <!-- ฟีเจอร์เสริม: วงล้อสุ่มสุดสนุก (วงล้อสุ่มการออกกำลังกาย) -->
+        <section id="wheel-section" class="mt-8 fantasy-card rounded-[2rem] p-6 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 border-b-2 border-glacier/50 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🎡</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-bee-dark">วงล้อสุ่มสุดสนุก</h2>
+                </div>
+                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-meadow-lime text-bee-dark border border-meadow-green w-fit">
+                    <span>🌿</span> ภารกิจออกกำลังกายประจำวัน
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+                <!-- ด้านซ้าย: วงล้อสุ่ม Canvas -->
+                <div class="lg:col-span-6 flex flex-col items-center justify-center">
+                    <div class="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center">
+                        <!-- ตัวชี้ด้านบน -->
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+                            <svg width="36" height="36" viewBox="0 0 36 36">
+                                <path d="M18 34 L6 8 Q18 2 30 8 Z" fill="#FFD54F" stroke="#5D4037" stroke-width="3" stroke-linejoin="round"/>
+                                <circle cx="18" cy="11" r="4" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+                        <!-- วงล้อ -->
+                        <div class="w-full h-full rounded-full p-2 bg-white shadow-xl border-4 border-bee-gold/70 flex items-center justify-center">
+                            <canvas id="exercise-wheel" width="320" height="320" class="w-full h-full rounded-full"></canvas>
+                        </div>
+                        <!-- จุดกลางวงล้อ -->
+                        <div class="absolute w-12 h-12 rounded-full bg-white border-4 border-bee-gold shadow-md flex items-center justify-center text-xl z-10">
+                            🐝
+                        </div>
+                    </div>
+
+                    <!-- ปุ่มหมุนวงล้อ -->
+                    <button type="button" id="btn-spin-wheel" class="btn-fantasy mt-6 py-3.5 px-8 rounded-2xl font-cute font-bold text-bee-dark text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto">
+                        <span>🎲</span> หมุนวงล้อสุ่มภารกิจ!
+                    </button>
+                </div>
+
+                <!-- ด้านขวา: ผลภารกิจ & ประวัติกิจกรรม -->
+                <div class="lg:col-span-6 flex flex-col gap-4">
+                    <!-- กล่องแสดงภารกิจที่สุ่มได้ -->
+                    <div class="bg-gradient-to-br from-bee-yellow/60 to-glacier/40 border-2 border-white rounded-3xl p-5 text-center shadow-sm">
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">ภารกิจของเธอตอนนี้</p>
+                        <div id="selected-mission" class="text-xl sm:text-2xl font-cute font-bold text-bee-dark min-h-[3.5rem] flex items-center justify-center">
+                            กดหมุนวงล้อเพื่อสุ่มท่าออกกำลังกายกันเลย!
+                        </div>
+                        <button type="button" id="btn-complete-mission" class="hidden btn-glacier mt-3 w-full py-3 px-4 rounded-2xl font-cute font-bold text-bee-dark text-base items-center justify-center gap-2 cursor-pointer">
+                            <span>✅</span> ยืนยันทำภารกิจสำเร็จ!
+                        </button>
+                    </div>
+
+                    <!-- กล่องแจ้งเตือนเมื่อทำภารกิจสำเร็จ (ไม่ใช้ alert) -->
+                    <div id="mission-success-toast" class="hidden p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-800 text-sm text-center font-medium shadow-sm">
+                        <!-- แสดงข้อความผ่าน JS -->
+                    </div>
+
+                    <!-- ประวัติกิจกรรมที่เคยทำ (localStorage) -->
+                    <div class="bg-white/75 border-2 border-glacier/60 rounded-3xl p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-cute font-bold text-bee-dark flex items-center gap-1.5 text-base">
+                                <span>📜</span> ประวัติกิจกรรมของฉัน
+                            </h3>
+                            <button type="button" id="btn-clear-history" class="text-xs text-rose-500 hover:text-rose-700 font-medium underline cursor-pointer">
+                                ล้างประวัติ
+                            </button>
+                        </div>
+                        <ul id="activity-history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-sm">
+                            <li class="text-center text-slate-400 py-4">ยังไม่มีประวัติกิจกรรม ลองหมุนวงล้อดูสิ! 🌸</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-4 text-xs sm:text-sm text-bee-dark/80 font-cute">
+        สร้างด้วยความรักและละอองเกสรดอกไม้ ✨ <strong>nongpeung</strong> BMI & TDEE Calculator
+    </footer>
+
+    <script>
+        // สร้างกลิตเตอร์และดอกไม้พื้นหลัง
+        function createDecorations() {
+            const glitterLayer = document.getElementById('glitter-layer');
+            const flowerLayer = document.getElementById('flower-layer');
+
+            // สร้างกลิตเตอร์ 30 จุด
+            const glitterColors = ['#FFFFFF', '#FFF59D', '#80DEEA', '#F48FB1'];
+            for (let i = 0; i < 30; i++) {
+                const g = document.createElement('div');
+                g.className = 'glitter';
+                g.innerHTML = i % 2 === 0 ? '✦' : '✧';
+                g.style.left = Math.random() * 100 + 'vw';
+                g.style.top = Math.random() * 100 + 'vh';
+                g.style.fontSize = (Math.random() * 14 + 10) + 'px';
+                g.style.color = glitterColors[Math.floor(Math.random() * glitterColors.length)];
+                g.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                g.style.animationDelay = (Math.random() * 4) + 's';
+                glitterLayer.appendChild(g);
+            }
+
+            // สร้างดอกไม้ริมทุ่งหญ้าด้านล่าง
+            const flowers = ['🌼', '🌸', '🌻', '🌷', '🌺', '🌿'];
+            for (let i = 0; i < 18; i++) {
+                const f = document.createElement('div');
+                f.className = 'floating-flower';
+                f.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+                f.style.left = (i * 5.8 + Math.random() * 2) + 'vw';
+                f.style.fontSize = (Math.random() * 18 + 22) + 'px';
+                f.style.bottom = (Math.random() * 15 - 5) + 'px';
+                f.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                f.style.animationDelay = (Math.random() * 2) + 's';
+                flowerLayer.appendChild(f);
+            }
+        }
+
+        // ดึงข้อมูลและตรวจสอบความถูกต้อง
+        function getValidatedInput() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value, 10);
+            const genderEl = document.querySelector('input[name="gender"]:checked');
+            const activity = parseFloat(document.getElementById('activity').value);
+
+            const errorBox = document.getElementById('error-box');
+            const errorMsg = document.getElementById('error-message');
+
+            if (isNaN(weight) || isNaN(height) || isNaN(age) || !genderEl || isNaN(activity) ||
+                weight <= 0 || height <= 0 || age <= 0 || age > 120 || weight > 500 || height > 300) {
+                errorMsg.textContent = 'กรอกข้อมูลให้ครบถ้วนและถูกต้อง';
+                errorBox.classList.remove('hidden');
+                return null;
+            }
+
+            errorBox.classList.add('hidden');
+            return { weight, height, age, gender: genderEl.value, activity };
+        }
+
+        // คำนวณและอัปเดตหน้าจอ
+        function calculateResults(focusTdeeOnly = false) {
+            const data = getValidatedInput();
+            if (!data) return;
+
+            const { weight, height, age, gender, activity } = data;
+
+            // แสดง/ซ่อน แจ้งเตือนอายุต่ำกว่า 18 ปี
+            const underageWarning = document.getElementById('underage-warning');
+            if (age < 18) {
+                underageWarning.classList.remove('hidden');
+            } else {
+                underageWarning.classList.add('hidden');
+            }
+
+            // คำนวณ BMI = น้ำหนัก (kg) ÷ [ส่วนสูง (cm) ÷ 100]²
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            const bmiFormatted = bmi.toFixed(2);
+
+            // คำนวณ BMR ด้วยสูตร Mifflin-St Jeor
+            let bmr = 0;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // คำนวณ TDEE = BMR × ตัวคูณระดับกิจกรรม
+            const tdee = Math.round(bmr * activity);
+            const bmrRounded = Math.round(bmr);
+
+            // อัปเดตตัวเลข
+            document.getElementById('bmi-value').textContent = bmiFormatted;
+            document.getElementById('tdee-value').textContent = tdee.toLocaleString();
+            document.getElementById('bmr-sub').textContent = `BMR พื้นฐาน: ${bmrRounded.toLocaleString()} kcal/วัน`;
+            document.getElementById('status-badge').classList.remove('hidden');
+
+            // ปรับขนาดน้องผึ้งและข้อความน่ารักๆ ตามค่า BMI (เกณฑ์ผู้ใหญ่เอเชีย/มาตรฐานทั่วไป)
+            const beeBody = document.getElementById('bee-body-group');
+            const beeSvg = document.getElementById('nongpeung-svg');
+            const beeQuote = document.getElementById('bee-quote');
+            const bmiCategory = document.getElementById('bmi-category');
+            const explanation = document.getElementById('result-explanation');
+
+            let scaleX = 1, scaleY = 1, svgScale = 1;
+            let categoryText = '';
+            let quoteText = '';
+            let explainText = '';
+
+            if (bmi < 18.5) {
+                scaleX = 0.85; scaleY = 0.72; svgScale = 0.9;
+                categoryText = 'ผอม / น้ำหนักน้อยกว่าเกณฑ์ 🍃';
+                quoteText = '"น้องผึ้งตัวจิ๋วปลิวลมเลย เติมน้ำหวานและโปรตีนเพิ่มอีกนิดนะ!"';
+                explainText = 'สำหรับผู้ใหญ่อายุ 18 ปีขึ้นไป แนะนำให้รับประทานอาหารให้ครบ 5 หมู่ เพิ่มพลังงานและโปรตีนเพื่อให้ร่างกายแข็งแรงสมส่วนค่ะ';
+            } else if (bmi >= 18.5 && bmi < 23.0) {
+                scaleX = 1.0; scaleY = 1.0; svgScale = 1.05;
+                categoryText = 'สมส่วน / สุขภาพดี ✨';
+                quoteText = '"ว้าว! น้องผึ้งสมส่วนน่ารัก บินฉิวกลางทุ่งดอกไม้เลย!"';
+                explainText = 'ยอดเยี่ยมมาก! ค่า BMI อยู่ในเกณฑ์สุขภาพดี รักษาพฤติกรรมการกินและการออกกำลังกายแบบนี้ต่อไปนะคะ';
+            } else if (bmi >= 23.0 && bmi < 25.0) {
+                scaleX = 1.1; scaleY = 1.12; svgScale = 1.12;
+                categoryText = 'ท้วม / น้ำหนักเกินเล็กน้อย 🌼';
+                quoteText = '"น้องผึ้งเริ่มอ้วนนุ่มนิ่ม น่ากอดแล้วนะ มาขยับปีกกันเถอะ!"';
+                explainText = 'น้ำหนักเริ่มเกินเกณฑ์มาตรฐานเล็กน้อย ลองลดของหวานและเพิ่มกิจกรรมทางกายให้ได้พลังงานใกล้เคียง TDEE นะคะ';
+            } else if (bmi >= 25.0 && bmi < 30.0) {
+                scaleX = 1.22; scaleY = 1.28; svgScale = 1.18;
+                categoryText = 'อ้วนระดับ 1 🍯';
+                quoteText = '"อุ๊ย! น้องผึ้งกินน้ำหวานเพลินไปหน่อย ตัวกลมดิ๊กเลย!"';
+                explainText = 'แนะนำให้เริ่มควบคุมอาหารและออกกำลังกายสม่ำเสมอ โดยรับประทานพลังงานให้น้อยกว่าค่า TDEE เล็กน้อยเพื่อลดน้ำหนักอย่างปลอดภัยค่ะ';
+            } else {
+                scaleX = 1.32; scaleY = 1.42; svgScale = 1.25;
+                categoryText = 'อ้วนระดับ 2 🌻';
+                quoteText = '"น้องผึ้งกลมปุ๊กปิ๊กสุดๆ เลย มาดูแลสุขภาพไปพร้อมกันนะ!"';
+                explainText = 'ควรดูแลสุขภาพอย่างจริงจัง ปรับเปลี่ยนพฤติกรรมการกินและการออกกำลังกาย หรือปรึกษาแพทย์/นักโภชนาการเพื่อวางแผนที่เหมาะสมค่ะ';
+            }
+
+            // หากกดปุ่มอายุต่ำกว่า 18 ให้ปรับข้อความอธิบาย
+            if (age < 18) {
+                explainText = 'เนื่องจากอายุต่ำกว่า 18 ปี ค่า BMI และสูตร TDEE นี้จึงใช้เพื่อดูข้อมูลเบื้องต้นเท่านั้น ไม่เหมาะสำหรับใช้ตัดสินภาวะน้ำหนักในวัยเด็กและวัยรุ่นค่ะ';
+            }
+
+            // ใส่แอนิเมชันปรับขนาดน้องผึ้ง
+            beeBody.style.transform = `scale(${scaleX}, ${scaleY})`;
+            beeSvg.style.transform = `scale(${svgScale})`;
+            beeQuote.textContent = quoteText;
+            bmiCategory.textContent = categoryText;
+            explanation.textContent = explainText;
+            explanation.classList.remove('hidden');
+
+            // ไฮไลต์การ์ด TDEE หากกดปุ่ม TDEE โดยตรง
+            const tdeeCard = document.getElementById('tdee-card');
+            if (focusTdeeOnly) {
+                tdeeCard.classList.add('ring-4', 'ring-cyan-300', 'scale-[1.03]');
+                setTimeout(() => {
+                    tdeeCard.classList.remove('ring-4', 'ring-cyan-300', 'scale-[1.03]');
+                }, 900);
+            }
+        }
+
+        // Event Listeners
+        window.addEventListener('DOMContentLoaded', () => {
+            createDecorations();
+            document.getElementById('btn-calc-all').addEventListener('click', () => calculateResults(true));
+            initExerciseWheel();
+        });
+
+        // ==========================================
+        // ฟีเจอร์เสริม: วงล้อสุ่มสุดสนุก & localStorage
+        // ==========================================
+        const wheelMissions = [
+            { label: 'เดินเล่น 15 นาที', emoji: '🚶', color: '#FFF59D' },
+            { label: 'กระโดดตบ 30 ครั้ง', emoji: '⭐', color: '#B2EBF2' },
+            { label: 'ยืดเหยียด 10 นาที', emoji: '🧘', color: '#DCEDC8' },
+            { label: 'สควอท 20 ครั้ง', emoji: '🦵', color: '#FFE0B2' },
+            { label: 'เต้นเพลงโปรด 1 เพลง', emoji: '🎵', color: '#E1BEE7' },
+            { label: 'แพลงก์ 30 วินาที', emoji: '🔥', color: '#FFCCBC' }
+        ];
+
+        const HISTORY_KEY = 'nongpeung_exercise_history';
+        let currentAngle = 0;
+        let isSpinning = false;
+        let currentMission = null;
+
+        function drawWheel() {
+            const canvas = document.getElementById('exercise-wheel');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = center - 4;
+            const sliceAngle = (2 * Math.PI) / wheelMissions.length;
+
+            ctx.clearRect(0, 0, size, size);
+
+            wheelMissions.forEach((item, i) => {
+                const startAngle = currentAngle + i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // วาดชิ้นส่วนวงล้อ
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+
+                // วาดข้อความและอีโมจิ
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#5D4037';
+                ctx.font = 'bold 14px Kanit, sans-serif';
+                ctx.fillText(`${item.emoji} ${item.label}`, radius - 18, 5);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const btnSpin = document.getElementById('btn-spin-wheel');
+            const btnComplete = document.getElementById('btn-complete-mission');
+            const toast = document.getElementById('mission-success-toast');
+            const missionText = document.getElementById('selected-mission');
+
+            btnSpin.disabled = true;
+            btnSpin.classList.add('opacity-70');
+            btnComplete.classList.add('hidden');
+            btnComplete.classList.remove('flex');
+            toast.classList.add('hidden');
+            missionText.textContent = 'กำลังสุ่มภารกิจ... ตื่นเต้นจัง! ✨';
+
+            const extraSpins = (Math.floor(Math.random() * 4) + 5) * 2 * Math.PI;
+            const randomOffset = Math.random() * 2 * Math.PI;
+            const totalRotation = extraSpins + randomOffset;
+            const startAngle = currentAngle;
+            const duration = 3500;
+            const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease-out cubic
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                currentAngle = startAngle + totalRotation * easeOut;
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    btnSpin.disabled = false;
+                    btnSpin.classList.remove('opacity-70');
+
+                    // คำนวณช่องที่ตรงกับตัวชี้ด้านบน (-Math.PI / 2)
+                    const sliceAngle = (2 * Math.PI) / wheelMissions.length;
+                    const normalizedAngle = (( -Math.PI / 2 - currentAngle ) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                    const winningIndex = Math.floor(normalizedAngle / sliceAngle) % wheelMissions.length;
+                    currentMission = wheelMissions[winningIndex];
+
+                    missionText.innerHTML = `<span class="mr-2 text-2xl">${currentMission.emoji}</span> ${currentMission.label}`;
+                    btnComplete.classList.remove('hidden');
+                    btnComplete.classList.add('flex');
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHistory(history) {
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('activity-history-list');
+            const history = getHistory();
+
+            if (history.length === 0) {
+                list.innerHTML = '<li class="text-center text-slate-400 py-4">ยังไม่มีประวัติกิจกรรม ลองหมุนวงล้อดูสิ! 🌸</li>';
+                return;
+            }
+
+            list.innerHTML = history.map(item => `
+                <li class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-2xl border border-glacier/50 shadow-sm">
+                    <span class="font-medium text-bee-dark">${item.emoji} ${item.label}</span>
+                    <span class="text-xs text-slate-500 whitespace-nowrap ml-2">${item.date}</span>
+                </li>
+            `).join('');
+        }
+
+        function completeMission() {
+            if (!currentMission) return;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' +
+                            now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+            const history = getHistory();
+            history.unshift({
+                label: currentMission.label,
+                emoji: currentMission.emoji,
+                date: dateStr
+            });
+            // เก็บสูงสุด 30 รายการล่าสุด
+            if (history.length > 30) history.pop();
+            saveHistory(history);
+            renderHistory();
+
+            // แสดงข้อความแจ้งเตือนน่ารักๆ
+            const toast = document.getElementById('mission-success-toast');
+            toast.innerHTML = `🎉 เย้! เก่งมากเลย ทำภารกิจ <strong>"${currentMission.label}"</strong> สำเร็จแล้ว! น้องผึ้งปรบมือให้รัวๆ เลย 🐝✨`;
+            toast.classList.remove('hidden');
+
+            const btnComplete = document.getElementById('btn-complete-mission');
+            btnComplete.classList.add('hidden');
+            btnComplete.classList.remove('flex');
+            currentMission = null;
+        }
+
+        function clearHistory() {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistory();
+            const toast = document.getElementById('mission-success-toast');
+            toast.classList.add('hidden');
+        }
+
+        function initExerciseWheel() {
+            drawWheel();
+            renderHistory();
+            document.getElementById('btn-spin-wheel').addEventListener('click', spinWheel);
+            document.getElementById('btn-complete-mission').addEventListener('click', completeMission);
+            document.getElementById('btn-clear-history').addEventListener('click', clearHistory);
+        }
+    </script>
+</body>
+</html>
